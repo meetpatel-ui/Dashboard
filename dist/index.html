@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Trakzee Partner Portfolio Health &amp; Telemetry Watch Dashboard." />
+    <meta name="theme-color" content="#0B132B" />
+    <title>Trakzee Watch — Reseller &amp; Customer Analytics</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B132B'/%3E%3Cpath d='M16 4L4 10l12 6 12-6-12-6zM4 22l12 6 12-6M4 16l12 6 12-6' fill='none' stroke='%2338BDF8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="alternate icon" href="favicon.ico" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- html2pdf.js for direct client-side PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="dashboard.css" />
+    <style>
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background-color: #0f172a;
+            color: #94a3b8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 99999;
+            font-family: 'Outfit', sans-serif;
+        }
+        #loading-screen h2 {
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        #loading-screen a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        #loading-screen.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div>
+            <h2>Loading Trakzee Telematics Watch Dashboard...</h2>
+            <p>Please wait while the dashboard is loading.</p>
+        </div>
+    </div>
+
+    <!-- Top Progress Loader -->
+    <div class="top-loader" id="top-loader"></div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="app-layout" id="app-layout">
+        <!-- ============================================================
+             SIDEBAR NAVIGATION
+             ============================================================ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">TRAKZEE</span>
+                    <span class="brand-sub">PORTFOLIO WATCH</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-menu">
+                <!-- Dynamic navigation items will render here from App.modules data -->
+            </nav>
+        </aside>
+
+        <!-- ============================================================
+             MAIN CONTENT WRAPPER
+             ============================================================ -->
+        <main class="content-container">
+            <header class="header">
+                <div class="header-left">
+                    <div class="header-title-block">
+                        <h1 id="header-view-title">Partner Portfolio Health</h1>
+                        <p id="header-view-subtitle">Reseller dashboard · PDF spec tracking</p>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button class="refresh-btn" id="refresh-btn" title="Refresh Live Data">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                        </svg>
+                    </button>
+                    <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Dark/Light Mode">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                    <button class="download-pdf-btn" id="download-pdf-btn" title="Download Full Dashboard PDF Report">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+
+                <!-- ============================================================
+                     RESELLER PORTFOLIO OVERVIEW
+                     ============================================================ -->
+                <div class="portfolio-overview-section" style="margin-bottom: 24px;">
+                        <!-- Top KPIs -->
+                        <div class="kpi-grid">
+                            <div class="glass-card kpi-card accent-type" id="kpi-card-customers">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Fleet Owners</span>
+                                    <span class="kpi-value" id="port-kpi-customers">0</span>
+                                    <span class="kpi-sub">Total active accounts</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card green-type" id="kpi-card-licensed">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Licensed Users</span>
+                                    <span class="kpi-value" id="port-kpi-licensed">0</span>
+                                    <span class="kpi-sub" id="port-kpi-active">0 active (30d)</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card accent-type" id="kpi-card-utilization">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Seat Utilization</span>
+                                    <span class="kpi-value" id="port-kpi-utilization-pct">0%</span>
+                                    <span class="kpi-sub">Portfolio average</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card purple-type" id="kpi-card-health">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Avg Health Score</span>
+                                    <span class="kpi-value" id="port-kpi-health">0%</span>
+                                    <span class="kpi-sub">Overall score metric</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card red-type" id="port-kpi-attention-card">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Needs Attention</span>
+                                    <span class="kpi-value" id="port-kpi-attention">0</span>
+                                    <span class="kpi-sub">Watch or Critical band</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts &amp; Risk -->
+                        <div class="dashboard-sections">
+                            <!-- Portfolio Risk -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Portfolio Risk Distribution</h3>
+                                </div>
+                                <div class="chart-container-wrap">
+                                    <canvas id="portRiskDonut"></canvas>
+                                </div>
+                                <div id="portRiskLegend" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;"></div>
+                            </div>
+
+                            <!-- Tier Summary -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Tier Summary</h3>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tier</th>
+                                                <th># Customers</th>
+                                                <th>Total Vehicles</th>
+                                                <th>Licensed Users</th>
+                                                <th>Avg Health</th>
+                                                <th>% Low Risk</th>
+                                                <th>% Watch or Worse</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="port-tier-summary-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-sections">
+                            <!-- Hits chart -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Top 10 Feature Screen Hits</h3>
+                                </div>
+                                <div class="chart-container-large">
+                                    <canvas id="featuresBarChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Screen adoption table -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Detailed Feature Screen Adoption</h3>
+                                </div>
+                                <div class="table-responsive" style="max-height:350px;">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Screen Name</th>
+                                                <th>Language Key</th>
+                                                <th>Hit Action Count</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="features-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 2: FEATURE ADOPTION RATE
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-2">
+                    <button class="block-header">
+                        <span class="block-title">Feature Adoption Rate</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <div class="dashboard-sections">
+                            <!-- Feature Adoption -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Feature Adoption Rate</h3>
+                                </div>
+                                <div id="portFeatureBars" style="display:flex;flex-direction:column;gap:14px;"></div>
+                            </div>
+                            <!-- Portfolio Trend -->
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Portfolio Engagement Trend</h3>
+                                </div>
+                                <div class="chart-container-wrap">
+                                    <canvas id="portTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 3: CUSTOMER RISK &amp; ALERT SUMMARY
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-3">
+                    <button class="block-header">
+                        <span class="block-title">Partner Customer Risk &amp; Alert Summary</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <!-- Highlights &amp; Alerts -->
+                        <div class="dashboard-sections">
+                            <div class="glass-card col-4">
+                                <div class="card-title-row">
+                                    <h3 class="card-title" style="color: var(--red);">Urgent Attention Required</h3>
+                                </div>
+                                <ul class="rec-list" id="highlights-attention-list"></ul>
+                            </div>
+                            <div class="glass-card col-4">
+                                <div class="card-title-row">
+                                    <h3 class="card-title" style="color: var(--amber);">Renewal &amp; Usage Risks</h3>
+                                </div>
+                                <ul class="rec-list" id="highlights-renewals-list"></ul>
+                            </div>
+                            <div class="glass-card col-4">
+                                <div class="card-title-row">
+                                    <h3 class="card-title" style="color: var(--accent);">Growth &amp; Upsell Opportunities</h3>
+                                </div>
+                                <ul class="rec-list" id="highlights-actions-list"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Customer Directory Master Table -->
+                        <div class="glass-card" style="margin-top: 24px;">
+                            <div class="card-title-row" style="flex-wrap: wrap; gap: 12px;">
+                                <h3 class="card-title">Customer-Wise Summary</h3>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <input type="text" id="portCustomerSearch" placeholder="Search customer or tier..." class="form-input" style="max-width: 220px; font-size: 12.5px; padding: 6px 12px;" />
+                                    <button class="btn-secondary port-filter-btn active" data-filter="All" style="padding: 4px 12px; font-size:12px; border-radius:20px;">All</button>
+                                    <button class="btn-secondary port-filter-btn" data-filter="Low Risk" style="padding: 4px 12px; font-size:12px; border-radius:20px;">Low Risk</button>
+                                    <button class="btn-secondary port-filter-btn" data-filter="Watch" style="padding: 4px 12px; font-size:12px; border-radius:20px;">Watch</button>
+                                    <button class="btn-secondary port-filter-btn" data-filter="At Risk" style="padding: 4px 12px; font-size:12px; border-radius:20px;">At Risk</button>
+                                    <button class="btn-secondary port-filter-btn" data-filter="Critical" style="padding: 4px 12px; font-size:12px; border-radius:20px;">Critical</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="data-table" id="portCustomerTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-sort="name">Fleet Owner</th>
+                                            <th data-sort="tier">Tier</th>
+                                            <th data-sort="licensed" class="text-right">Licensed</th>
+                                            <th data-sort="active" class="text-right">Active (30d)</th>
+                                            <th data-sort="util" class="text-right">% Util.</th>
+                                            <th data-sort="health" class="text-right">Health</th>
+                                            <th>Risk Band</th>
+                                            <th>Trend</th>
+                                            <th data-sort="renewal" class="text-right">Days to Renew</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="portCustomerTableBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="pagination-container">
+                                <span class="pagination-text" id="portPaginationText">Showing 0-0 of 0 accounts</span>
+                                <div class="pagination-buttons">
+                                    <button class="pagination-btn" id="portPaginationPrev" disabled="disabled">&#171;</button>
+                                    <button class="pagination-btn" id="portPaginationNext" disabled="disabled">&#187;</button>
+                                </div>
+                            </div>
+
+                            <!-- Export Controls -->
+                            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;">
+                                <button class="btn-secondary" id="btn-export-csv" style="padding: 6px 12px; font-size: 12.5px;">Export CSV</button>
+                                <button class="btn-secondary" id="btn-export-excel" style="padding: 6px 12px; font-size: 12.5px;">Export Excel</button>
+                                <button class="btn-secondary" id="btn-print-report" style="padding: 6px 12px; font-size: 12.5px;">Print Report</button>
+                            </div>
+                        </div>
+
+                        <!-- Licenses Management Card -->
+                        <div class="glass-card" style="margin-top: 24px;" id="view-licenses">
+                            <div class="card-title-row">
+                                <h3 class="card-title" id="licenses-count-badge">0 Licenses</h3>
+                                <input type="text" id="licenses-search-input" placeholder="Filter by ID, company, status..." class="form-input" style="max-width: 260px;" />
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>License ID</th>
+                                            <th>Company</th>
+                                            <th>Total Seats</th>
+                                            <th>Used Seats</th>
+                                            <th>Available Seats</th>
+                                            <th>Expiry Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="licenses-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 4: COMPANY REGISTRY &amp; RFD SCORE DRILL-DOWN
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-4">
+                    <button class="block-header">
+                        <span class="block-title">Company Registry &amp; RFD Score Drill-down</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <!-- Drilldown registry list -->
+                        <div class="master-detail-layout">
+                            <!-- Left Panel: Companies List -->
+                            <div class="glass-card" style="display: flex; flex-direction: column; gap: 16px;">
+                                <div class="card-title-row">
+                                    <h3 class="card-title" id="companies-count-badge">0 Companies</h3>
+                                </div>
+                                <input type="text" id="companies-search-input" placeholder="Search companies..." class="form-input" />
+                                <div class="companies-list-scroll" id="companies-list-container"></div>
+                            </div>
+
+                            <!-- Right Panel: Company Drill-down Details -->
+                            <div class="glass-card" style="min-height: 400px;">
+                                <div class="card-title-row">
+                                    <h3 class="card-title" id="company-detail-title">Select a Company</h3>
+                                    <span class="badge" id="company-detail-users-count" style="display: none;">0 Users</span>
+                                </div>
+                                <div id="company-detail-content">
+                                    <div class="table-empty">Click on a company from the list to view company_users details and metadata.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Score breakdown RFD summary -->
+                        <div class="dashboard-sections" style="margin-top: 24px;">
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Overall Score Summary</h3>
+                                </div>
+                                <div style="display:flex; align-items:center; justify-content:space-around; margin: 20px 0;">
+                                    <div style="text-align:center;">
+                                        <div style="font-size: 11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Company Health</div>
+                                        <div style="font-size: 48px; font-weight:800; color:var(--accent);" id="health-score-big">0%</div>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; gap: 8px;">
+                                        <span class="badge" id="health-risk-chip" style="font-size:13px; padding: 6px 16px;">—</span>
+                                        <span style="font-size:12.5px; color:var(--text-secondary); text-align:center;">Active vehicles: <strong id="health-vehicle-count">0</strong></span>
+                                    </div>
+                                </div>
+
+                                <hr style="border:none; border-top:1px solid var(--border); margin: 20px 0;" />
+
+                                <h4 style="font-size:13.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px;">Sub-score breakdown (RFD Model)</h4>
+                                <div style="display:flex; flex-direction:column; gap:16px;">
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <strong>Recency Score</strong>
+                                            <span id="health-recency-val">0%</span>
+                                        </div>
+                                        <div class="progress-bar-wrap">
+                                            <div class="progress-bar accent-bar" id="health-recency-bar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <strong>Frequency Score</strong>
+                                            <span id="health-frequency-val">0%</span>
+                                        </div>
+                                        <div class="progress-bar-wrap">
+                                            <div class="progress-bar green-bar" id="health-frequency-bar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <strong>Depth Score</strong>
+                                            <span id="health-depth-val">0%</span>
+                                        </div>
+                                        <div class="progress-bar-wrap">
+                                            <div class="progress-bar amber-bar" id="health-depth-bar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card col-6">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">AI Health Recommendations</h3>
+                                </div>
+                                <ul class="rec-list" id="recommendations-list" style="margin-top:10px;"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 5: USER ACCOUNT DIRECTORY LOGS
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-5">
+                    <button class="block-header">
+                        <span class="block-title">User Account Directory Logs</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <!-- Active Employees -->
+                        <div class="glass-card">
+                            <div class="card-title-row">
+                                <h3 class="card-title">Active Employees</h3>
+                                <span class="badge active" id="active-count-chip">0 users</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Created Date</th>
+                                            <th>Web Logins</th>
+                                            <th>Mobile Logins</th>
+                                            <th>Total Logins</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="active-users-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Suspended / Inactive -->
+                        <div class="glass-card" style="margin-top: 24px;">
+                            <div class="card-title-row">
+                                <h3 class="card-title">Suspended / Inactive Accounts</h3>
+                                <span class="badge inactive" id="inactive-count-chip">0 users</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Created Date</th>
+                                            <th>Web Logins</th>
+                                            <th>Mobile Logins</th>
+                                            <th>Total Logins</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inactive-users-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 6: TELEMETRY HEALTH &amp; SYSTEM ACTIVITY
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-6">
+                    <button class="block-header">
+                        <span class="block-title">Telemetry Health &amp; System Activity</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <!-- Top Overview KPIs -->
+                        <div class="kpi-grid">
+                            <div class="glass-card kpi-card accent-type" id="kpi-card-health-overview">
+                                <div class="health-ring-container">
+                                    <svg class="health-ring-svg" width="100" height="100" viewBox="0 0 60 60">
+                                        <circle class="health-ring-bg" cx="30" cy="30" r="24" />
+                                        <circle class="health-ring-fill" id="health-ring-fill" cx="30" cy="30" r="24" />
+                                    </svg>
+                                    <span class="health-ring-text" id="kpi-health">0%</span>
+                                </div>
+                                <div class="kpi-info" style="margin-left: 8px;">
+                                    <span class="kpi-label">Access Health</span>
+                                    <span class="trend-chip stable" id="kpi-health-trend">STABLE</span>
+                                    <span class="kpi-sub" id="kpi-health-risk">—</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card green-type" id="kpi-card-users">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Active Users Directory</span>
+                                    <span class="kpi-value" id="kpi-total-users">0</span>
+                                    <span class="kpi-sub" id="kpi-active-count">0 Active</span>
+                                    <span class="kpi-sub" id="kpi-inactive-count" style="margin-top:0;">0 Inactive</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card amber-type" id="kpi-card-utilization-overview">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info" style="width: 100%;">
+                                    <span class="kpi-label">Seat Utilization</span>
+                                    <span class="kpi-value" id="kpi-utilization">0%</span>
+                                    <div class="progress-bar-wrap" style="margin-top: 6px;">
+                                        <div class="progress-bar green-bar" id="kpi-utilization-bar" style="width: 0%"></div>
+                                    </div>
+                                    <span class="kpi-sub" id="kpi-seats-ratio" style="margin-top: 4px;">0 / 0 Seats</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card kpi-card red-type" id="kpi-card-vehicles">
+                                <div class="kpi-icon-wrap">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" />
+                                    </svg>
+                                </div>
+                                <div class="kpi-info">
+                                    <span class="kpi-label">Registered Fleet</span>
+                                    <span class="kpi-value" id="kpi-vehicles">0</span>
+                                    <span class="kpi-sub" id="kpi-vehicles-updated">Last sync: —</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini metrics row -->
+                        <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 24px; margin-top: 24px;">
+                            <div class="glass-card text-center" id="mini-card-web-logins">
+                                <span class="kpi-label" style="font-size:10px;">Web Sessions</span>
+                                <div class="kpi-value" id="stat-web-logins" style="font-size: 20px; margin-top:4px;">0</div>
+                            </div>
+                            <div class="glass-card text-center" id="mini-card-mobile-logins">
+                                <span class="kpi-label" style="font-size:10px;">Mobile Sessions</span>
+                                <div class="kpi-value" id="stat-mobile-logins" style="font-size: 20px; margin-top:4px;">0</div>
+                            </div>
+                            <div class="glass-card text-center" id="mini-card-feature-actions">
+                                <span class="kpi-label" style="font-size:10px;">Telemetry Actions</span>
+                                <div class="kpi-value" id="stat-feature-actions" style="font-size: 20px; margin-top:4px;">0</div>
+                            </div>
+                            <div class="glass-card text-center" id="mini-card-licensed-seats">
+                                <span class="kpi-label" style="font-size:10px;">Purchased Seats</span>
+                                <div class="kpi-value" id="stat-licensed-seats" style="font-size: 20px; margin-top:4px;">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly line trend and recent activities timeline -->
+                        <div class="dashboard-sections">
+                            <div class="glass-card col-8">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Portfolio Engagement Trend</h3>
+                                </div>
+                                <div class="chart-container-large">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="glass-card col-4" style="display:flex; flex-direction:column; max-height:410px;">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Recent Activities</h3>
+                                </div>
+                                <div style="overflow-y:auto; flex:1;" id="timeline-overview"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     BLOCK 7: USER SESSION &amp; ENGAGEMENT LEADERBOARD
+                     ============================================================ -->
+                <div class="collapsible-block" id="block-7">
+                    <button class="block-header">
+                        <span class="block-title">User Session &amp; Engagement Leaderboard</span>
+                        <span class="block-toggle-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="block-content">
+                        <div class="dashboard-sections">
+                            <!-- Donut chart -->
+                            <div class="glass-card col-4">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Channels Split</h3>
+                                </div>
+                                <div class="chart-container-wrap">
+                                    <canvas id="loginsDoughnutChart"></canvas>
+                                </div>
+                                <div style="margin-top: 20px; display:flex; flex-direction:column; gap:12px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:13px; align-items:center;">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <span class="progress-bar green-bar" style="width:10px; height:10px; border-radius:3px;"></span>
+                                            <strong>Mobile App Sessions</strong>
+                                        </div>
+                                        <span class="mono text-muted" id="mobile-login-count">0</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; font-size:13px; align-items:center;">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <span class="progress-bar accent-bar" style="width:10px; height:10px; border-radius:3px;"></span>
+                                            <strong>Web Portal Sessions</strong>
+                                        </div>
+                                        <span class="mono text-muted" id="web-login-count">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bar chart -->
+                            <div class="glass-card col-8">
+                                <div class="card-title-row">
+                                    <h3 class="card-title">Daily Session Counts (Last 30 Days)</h3>
+                                </div>
+                                <div class="chart-container-large">
+                                    <canvas id="dailyLoginsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Leaderboard table -->
+                        <div class="glass-card" style="margin-top: 24px;">
+                            <div class="card-title-row">
+                                <h3 class="card-title">User Engagement Leaderboard</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Username</th>
+                                            <th>Total Session Count</th>
+                                            <th>Total Hits/Actions</th>
+                                            <th>Hits Per Session Ratio</th>
+                                            <th>Engagement Intensity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="engagement-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- Modular Application Scripts -->
+    <script src="config.js?v=20260720"></script>
+    <script src="utils.js?v=20260720"></script>
+    <script src="api.js?v=20260720"></script>
+    <script src="charts.js?v=20260720"></script>
+    <script src="dashboard.js?v=20260720"></script>
+    <script>
+        window.addEventListener("load", function () {
+            document.getElementById("loading-screen").classList.add("hidden");
+        });
+    </script>
+</body>
+</html>
